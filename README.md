@@ -63,6 +63,10 @@ The city evolves on its own too: sky tint follows the real time of day, weather 
 | Secrets / achievements | 30 – 1,000 |
 | **Neural Link** — window switch / app launch / new app / new folder | 1 / 3 / 25 / 8 |
 
+### Desktop icons
+
+Hide or show Windows desktop icons for a clean view of the city: click **ICONS: ON/OFF** under the clock, press <kbd>Shift</kbd>+<kbd>H</kbd>, type `icons [on|off]` in the terminal, or use the button in Lively's wallpaper settings. It flips Explorer's own *View → Show desktop icons* setting (so it persists and stays in sync), via the Neural Link daemon (`POST /icons?show=1|0|toggle`, `GET /icons`). Only the wallpaper or localhost pages may change it.
+
 Press <kbd>Tab</kbd> (or click the ID panel) for the **Codex**: levels, 18 achievements, secrets (with GHOST hints from LV7), and stats. <kbd>Esc</kbd> closes overlays.
 
 ## Secrets

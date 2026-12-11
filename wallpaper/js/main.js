@@ -74,6 +74,7 @@
     if (e.target && e.target.id === 'term-input') return;
     if (e.key === '`' || e.key === '~') { e.preventDefault(); CW.terminal.toggle(); return; }
     if (e.key === 'Tab') { e.preventDefault(); CW.hud.toggleCodex(); return; }
+    if (e.shiftKey && (e.key === 'H' || e.key === 'h')) { e.preventDefault(); CW.icons.set(); return; }
     if (e.key === 'Escape') { CW.hud.toggleCodex(false); CW.terminal.close(); CW.breach.close(); return; }
     CW.eggs.onKey(e);
   });

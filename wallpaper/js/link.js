@@ -72,6 +72,37 @@
     CW.hud.renderStatus();
   }
 
+  /* ---------- desktop icons (hide/show via the daemon) ---------- */
+  const icons = { available: false, visible: true };
+  const iconsUrl = () => link.url.replace(/\/state$/, '/icons');
+
+  function renderIcons() {
+    const el = document.getElementById('icons-btn');
+    if (!el) return;
+    el.classList.toggle('hidden', !icons.available);
+    el.textContent = icons.visible ? 'ICONS: ON' : 'ICONS: OFF';
+    el.classList.toggle('on', icons.visible);
+  }
+
+  async function iconsRequest(method, show) {
+    const q = method === 'POST' ? '?show=' + (show === undefined ? 'toggle' : show ? '1' : '0') : '';
+    try {
+      const res = await fetch(iconsUrl() + q, { method, cache: 'no-store' });
+      const d = await res.json();
+      icons.available = !!d.available; icons.visible = !!d.visible;
+    } catch (e) { icons.available = false; }
+    renderIcons();
+    return icons;
+  }
+
+  /** show: true | false | undefined (toggle). Resolves to { available, visible }. */
+  async function setIcons(show) {
+    const r = await iconsRequest('POST', show);
+    if (!r.available) CW.hud.toast('', 'DESKTOP ICONS', 'NEURAL LINK OFFLINE');
+    else CW.hud.toast('', 'DESKTOP ICONS', r.visible ? 'VISIBLE' : 'CLOAKED');
+    return r;
+  }
+
   /* ---------- Lively Wallpaper hooks (global functions Lively calls) ---------- */
   window.livelyPropertyListener = function (name, val) {
     switch (name) {
@@ -80,6 +111,7 @@
       case 'sfxVolume': CW.sfx.setVolume(Number(val) / 100); break;
       case 'linkPort': setPort(val); break;
       case 'resetProgress': CW.reset(false); break;
+      case 'toggleIcons': setIcons(); break;
       default: break;
     }
   };
@@ -97,6 +129,12 @@
   };
 
   CW.link = link;
-  CW.linkStart = () => { poll(); setInterval(poll, 2000); };
+  CW.icons = { state: icons, set: setIcons, refresh: () => iconsRequest('GET') };
+  CW.linkStart = () => {
+    poll(); setInterval(poll, 2000);
+    iconsRequest('GET'); setInterval(() => iconsRequest('GET'), 5000); // stay in sync if toggled from Explorer's menu
+    const btn = document.getElementById('icons-btn');
+    if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); setIcons(); });
+  };
   CW.linkSetPort = setPort;
 })();
