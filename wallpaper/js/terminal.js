@@ -28,6 +28,13 @@
     whoami: { desc: 'identify', run() { print('netrunner. unregistered. uninsured. unstoppable.'); } },
     date: { desc: 'local time', run() { print(new Date().toString()); } },
     clear: { desc: 'clear screen', run() { out.innerHTML = ''; } },
+    icons: { desc: 'icons [on|off] — hide/show desktop icons', async run(args) {
+      const a = (args[0] || '').toLowerCase();
+      if (a && !['on', 'off', 'show', 'hide'].includes(a)) return print('usage: icons [on|off]', 'err');
+      const r = await CW.icons.set(a ? (a === 'on' || a === 'show') : undefined);
+      if (!r.available) return print('neural link offline — start daemon/neural-link.ps1 to control desktop icons', 'err');
+      print('desktop icons: ' + (r.visible ? 'visible' : 'cloaked'), 'ok');
+    } },
     exit: { desc: 'close terminal', run() { close(); } },
     echo: { desc: 'echo <text>', run(args) {
       const t = args.join(' ');
