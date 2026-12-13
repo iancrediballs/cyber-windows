@@ -22,7 +22,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1 -Res
 
 Options: `-Accent '#00F0FF'` (any hex), `-Port 47777`, `-SkipDaemon`, `-SkipWallpaper`, `-SkipTerminal`.
 
-If the installer can't apply the Lively wallpaper automatically, drag `%LOCALAPPDATA%\NeonOS\NEON-OS-lively.zip` into Lively, The installer also switches Lively's input forwarding to **Mouse + Keyboard** (it restarts Lively to apply). If Lively wasn't installed/launched yet, run the installer again afterwards, or set it manually in **Lively → Settings → Wallpaper → Input**. Audio reactivity uses Lively's built-in system audio capture.
+If the installer can't apply the Lively wallpaper automatically, drag `%LOCALAPPDATA%\NeonOS\NEON-OS-lively.zip` into Lively, The installer also switches Lively's input forwarding to **Mouse** (it restarts Lively to apply). Add `-Keyboard` for **Mouse + Keyboard** so typed secrets reach the wallpaper. Off by default: on some PCs Lively's keyboard forwarding makes every key type twice in other apps; if that happens, re-run without `-Keyboard`. If Lively wasn't installed/launched yet, run the installer again afterwards, or set it manually in **Lively → Settings → Wallpaper → Input**. Audio reactivity uses Lively's built-in system audio capture.
 
 Uninstall (restores every original setting from `%LOCALAPPDATA%\NeonOS\backup.json`):
 

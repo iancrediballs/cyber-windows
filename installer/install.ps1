@@ -16,6 +16,10 @@
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
   powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1 -Accent '#00F0FF' -RestartExplorer
+
+.PARAMETER Keyboard
+  Also forward the keyboard to the wallpaper (Lively "Mouse + Keyboard"). Off by default: on some PCs Lively's
+  keyboard forwarding makes every key type twice in other apps.
 #>
 [CmdletBinding()]
 param(
@@ -24,7 +28,8 @@ param(
     [switch]$SkipDaemon,
     [switch]$SkipWallpaper,
     [switch]$SkipTerminal,
-    [switch]$RestartExplorer
+    [switch]$RestartExplorer,
+    [switch]$Keyboard
 )
 
 Set-StrictMode -Version 3
@@ -201,7 +206,8 @@ function Find-LivelyRoot {
 }
 $livelyRoot = Find-LivelyRoot
 
-# Enable Lively input forwarding (Mouse + Keyboard) so clicks and typed secrets reach the wallpaper.
+# Enable Lively input forwarding so clicks reach the wallpaper. Mouse only by default: Lively's keyboard
+# forwarding can double every keystroke system-wide. -Keyboard opts in.
 # Lively reads Settings.json only at startup, so it is closed, patched, then relaunched.
 $livelySettings = @(
     (Join-Path $env:LOCALAPPDATA 'Lively Wallpaper\Settings.json')
@@ -218,7 +224,7 @@ if ($livelySettings) {
             $json = Get-Content $f -Raw | ConvertFrom-Json
             if ($json.PSObject.Properties.Name -notcontains 'InputForward') { Write-Warning "Unrecognized Lively settings format, skipped: $f"; continue }
             Copy-Item $f "$f.neonos.bak" -Force
-            $json.InputForward = 2                      # 0 = off, 1 = mouse, 2 = mouse + keyboard
+            $json.InputForward = $(if ($Keyboard) { 2 } else { 1 })   # 0 = off, 1 = mouse, 2 = mouse + keyboard
             # Pre-install into Lively's library so NEON//OS appears as a tile on next launch.
             $libRoot = if ($json.PSObject.Properties.Name -contains 'WallpaperDir' -and $json.WallpaperDir) { $json.WallpaperDir } else { Join-Path (Split-Path $f) 'Library' }
             $libDest = Join-Path $libRoot 'wallpapers\NEON-OS'
@@ -228,7 +234,7 @@ if ($livelySettings) {
             Step "Added NEON//OS to Lively library ($libDest)"
             if ($json.PSObject.Properties.Name -contains 'MouseInputMovAlways') { $json.MouseInputMovAlways = $true }
             $json | ConvertTo-Json -Depth 20 | Set-Content -Path $f -Encoding UTF8
-            Step "Lively input forwarding: Mouse + Keyboard ($f)"
+            Step "Lively input forwarding: $(if ($Keyboard) { 'Mouse + Keyboard' } else { 'Mouse' }) ($f)"
         } catch { Write-Warning "Could not update Lively settings ($f): $_" }
     }
     if (-not $livelyExe -and $livelyRoot) { $livelyExe = Join-Path $livelyRoot 'Lively.exe' }
@@ -238,7 +244,7 @@ if ($livelySettings) {
     if ($livelyRoot) {
         # Installed but never launched: start it once so it writes Settings.json, then ask for a re-run.
         Start-Process (Join-Path $livelyRoot 'Lively.exe')
-        Write-Host '  >> Lively was started for the first time. Close its window, then re-run this installer to enable Mouse + Keyboard.' -ForegroundColor Cyan
+        Write-Host '  >> Lively was started for the first time. Close its window, then re-run this installer to enable input forwarding.' -ForegroundColor Cyan
     } else {
         Write-Host '  >> Lively not found. Install it (winget install rocksdanister.LivelyWallpaper), then re-run this installer.' -ForegroundColor Cyan
     }
