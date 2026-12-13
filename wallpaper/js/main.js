@@ -69,6 +69,25 @@
 
   document.getElementById('clock').addEventListener('click', () => CW.eggs.onClockClick());
 
+  /* Lively forwards keystrokes into the wallpaper, and can deliver the same keystroke twice
+     (key-down plus a separate character message, or two key-downs). Drop the echo so typing
+     in the terminal isn't doubled; real repeats ("ll", held keys) are always >15ms apart. */
+  const ECHO_MS = 15;
+  let lastKey = { code: '', key: '', t: -1e9 }, lastIns = { sig: '', t: -1e9 }, keySince = true;
+  window.addEventListener('keydown', (e) => {
+    if (e.code === lastKey.code && e.key === lastKey.key && e.timeStamp - lastKey.t < ECHO_MS) {
+      e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    lastKey = { code: e.code, key: e.key, t: e.timeStamp };
+    keySince = true;
+  }, true);
+  window.addEventListener('beforeinput', (e) => {
+    const sig = e.inputType + ':' + (e.data || '');
+    if (!keySince && sig === lastIns.sig && e.timeStamp - lastIns.t < 50) { e.preventDefault(); return; }
+    lastIns = { sig, t: e.timeStamp };
+    keySince = false;
+  }, true);
+
   window.addEventListener('keydown', (e) => {
     touch();
     if (e.target && e.target.id === 'term-input') return;
