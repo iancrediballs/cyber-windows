@@ -230,9 +230,11 @@ try {
                     $res.ContentType = 'application/json'
                 } elseif ($req.Url.AbsolutePath -eq '/icons') {
                     # GET -> current state. POST ?show=1|0|toggle -> change it.
-                    # Writes only from the wallpaper (file:// => Origin "null") or localhost pages, so random websites can't flip your icons.
+                    # Writes only from local pages, so random websites can't flip your icons: file:// (Origin "null"),
+                    # localhost/127.0.0.1, and *.localhost - Lively's WebView2 serves wallpapers from https://<hash>.localhost,
+                    # and .localhost names always resolve to this machine.
                     $origin = $req.Headers['Origin']
-                    $trusted = (-not $origin) -or $origin -eq 'null' -or $origin -match '^https?://(localhost|127\.0\.0\.1)(:\d+)?$'
+                    $trusted = (-not $origin) -or $origin -eq 'null' -or $origin -match '^https?://(([a-z0-9-]+\.)*localhost|127\.0\.0\.1)(:\d+)?$'
                     if ($req.HttpMethod -eq 'OPTIONS') {
                         $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST')
                         $bytes = [byte[]]@()
@@ -250,6 +252,7 @@ try {
                         $bytes = [Text.Encoding]::UTF8.GetBytes((@{ available = $ok; visible = ($ok -and [NeonOS.DesktopIcons]::Visible()) } | ConvertTo-Json -Compress))
                     }
                     $res.ContentType = 'application/json'
+                    if ($req.HttpMethod -ne 'GET') { Write-Host "[icons] $($req.HttpMethod) $($req.Url.Query) origin=$(if ($origin) { $origin } else { '(none)' }) -> $($res.StatusCode)" }
                 } else {
                     $bytes = [Text.Encoding]::UTF8.GetBytes('NEON//OS Neural Link. GET /state')
                     $res.StatusCode = if ($ctx.Request.Url.AbsolutePath -eq '/') { 200 } else { 404 }
